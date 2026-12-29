@@ -849,6 +849,9 @@ class AncsService : Service() {
         builder.setContentTitle("$appName | ${builder.extras.getString("ancs.origTitle")}")
         builder.setGroup(appId)
         builder.setSubText(deviceName)
+        builder.setPriority(NotificationCompat.PRIORITY_MAX)
+        builder.setCategory(NotificationCompat.CATEGORY_MESSAGE)
+        builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 
         val notification = builder.build()
 
@@ -859,6 +862,14 @@ class AncsService : Service() {
         } catch (e: SecurityException) {
             Log.e(TAG, "Failed to post notification", e)
         }
+
+        // Horizon OS supprime les heads-up des apps 2D : popup overlay maison
+        OverlayPopup.show(
+            this,
+            notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                ?: appName,
+            notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
